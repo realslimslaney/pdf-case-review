@@ -56,6 +56,15 @@ The ruleset itself can only be created or changed by an admin.
 
 ## Every release
 
+Once the GitHub release exists, you can delegate publishing to Claude Code, Codex, or Antigravity (`agy`).
+Replace `vX.Y.Z` with the release tag in this request.
+
+> Use the `publish-release` skill to publish `vX.Y.Z` to both marketplaces. Approve the `release`
+> deployment on my behalf and verify both public listings.
+
+The agent needs a GitHub identity eligible to approve that deployment. To keep the approval yourself,
+ask it to start or monitor the tagged release and send you the run link when it needs approval.
+
 1. Merge Conventional-Commit PRs into `main`.
 2. release-please keeps a "chore: release X.Y.Z" PR up to date; merge it to tag `vX.Y.Z` and create the GitHub release.
 3. Start the `Release` workflow by hand: Actions, Release, "Run workflow", and pick the tag `vX.Y.Z` as the ref (or `gh workflow run release.yml --ref vX.Y.Z`). The tag does not start it on its own, because release-please creates the tag with the workflow's own `GITHUB_TOKEN`, and GitHub never starts workflows from events made by that token.
