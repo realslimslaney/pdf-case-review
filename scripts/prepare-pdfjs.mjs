@@ -25,6 +25,7 @@ const keepMaps = args.has("--maps");
 const requiredAssets = [
   "LICENSE",
   "build/pdf.mjs",
+  "build/pdf.renderer.mjs",
   "build/pdf.worker.mjs",
   "build/pdf.sandbox.mjs",
   "web/viewer.html",
@@ -34,6 +35,9 @@ const requiredAssets = [
   "web/cmaps/LICENSE",
   "web/iccs/CGATS001Compat-v2-micro.icc",
   "web/standard_fonts/LICENSE_FOXIT",
+  "web/standard_fonts/LICENSE_LIBERATION",
+  "web/wasm/LICENSE_QUICKJS",
+  "web/wasm/LICENSE_PDFJS_QUICKJS",
   "web/wasm/openjpeg.wasm",
   "web/images/annotation-note.svg",
 ];

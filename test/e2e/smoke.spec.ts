@@ -38,6 +38,13 @@ async function openViewer(page: Page, path = "/test/e2e/.out/index.html") {
   return loaded;
 }
 
+test("the smoke server serves the synthetic fixture and keeps repository files private", async ({
+  request,
+}) => {
+  expect((await request.get("/test/fixtures/generated/sample-case.pdf")).status()).toBe(200);
+  expect((await request.get("/README.md")).status()).toBe(404);
+});
+
 test("the viewer loads the fixture and reports pages, labels and palette", async ({ page }) => {
   const loaded = await openViewer(page);
   expect(loaded?.pagesCount).toBe(3);

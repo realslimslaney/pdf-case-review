@@ -18,7 +18,7 @@ export default defineConfig({
     command: "node test/e2e/server.mjs",
     port,
     cwd: resolve(__dirname, "..", ".."),
-    reuseExistingServer: true,
+    reuseExistingServer: false,
   },
   projects: [{ name: "chromium", use: { browserName: "chromium" } }],
 });

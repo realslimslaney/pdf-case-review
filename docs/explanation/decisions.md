@@ -161,3 +161,21 @@ tests after rebasing on `main`; see the [CI verification run][pdfjs-6-4-verifica
 results remain the historical record for PDF.js 6.3.289.
 
 [pdfjs-6-4-verification]: https://github.com/realslimslaney/pdf-case-review/actions/runs/40121111527
+
+### PDF.js 6.5.438 and vscode-pdf reconciliation (2026-11-28)
+
+PDF.js 6.5.438 adds `pdf.renderer.mjs`. The extension ships this asset and retains the default
+worker configuration. PDF.js keeps off-thread canvas rendering disabled by default. The highlight
+editor type and color parameter still have values 9 and 31.
+[Mozilla release notes](https://github.com/mozilla/pdf.js/releases/tag/v6.5.438)
+
+The vscode-pdf update introduced runtime checks for the webview configuration and message type.
+Our bootstrap checks the configuration fields before opening the PDF. The host serializes its
+webview URIs explicitly. Our disposal helper continues draining listeners on teardown. Upstream
+restricts URL-based downloads in its viewer patch. VS Code handles document saves here, and
+PDF.js creates blob URLs for attachment bytes, so the vendored viewer still needs zero patches.
+[Upstream comparison](https://github.com/mathematic-inc/vscode-pdf/compare/00b3d23949b30c0aaab6aaa6fbcb48855f16245e...77b4bf3f221851523b3edd5cf3fe97ebba46315b)
+
+The Windows verification passed 230 unit tests, 77 integration tests in VS Code 1.148, and
+seven Chromium smoke tests. Vendoring verified 113 locales. Type checking, linting, the extension
+build, and the documentation check passed.

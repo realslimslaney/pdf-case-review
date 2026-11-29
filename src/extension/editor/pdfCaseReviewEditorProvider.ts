@@ -1033,7 +1033,7 @@ export class PdfCaseReviewEditorProvider implements CustomEditorProvider<PdfDocu
     const settings = workspace.getConfiguration("pdfCaseReview.viewer", document.uri);
 
     const config: ViewerConfig = {
-      url: `${webview.asWebviewUri(document.uri)}`,
+      url: webview.asWebviewUri(document.uri).toString(),
       resourceRoot: withTrailingSlash(webview.asWebviewUri(resourceRoot)),
       defaultZoomValue: settings.get<string>("defaultZoom", "auto"),
       sidebarViewOnLoad: settings.get<number>("sidebarOnLoad", 0),
@@ -1047,7 +1047,7 @@ export class PdfCaseReviewEditorProvider implements CustomEditorProvider<PdfDocu
         name,
         color,
       })),
-      sandboxBundleSrc: `${pdfjs("build", "pdf.sandbox.mjs")}`,
+      sandboxBundleSrc: pdfjs("build", "pdf.sandbox.mjs").toString(),
       cMapUrl: withTrailingSlash(pdfjs("web", "cmaps")),
       iccUrl: withTrailingSlash(pdfjs("web", "iccs")),
       standardFontDataUrl: withTrailingSlash(pdfjs("web", "standard_fonts")),
@@ -1059,11 +1059,11 @@ export class PdfCaseReviewEditorProvider implements CustomEditorProvider<PdfDocu
       config,
       cspSource: webview.cspSource,
       urls: {
-        viewerCss: `${pdfjs("web", "viewer.css")}`,
-        webviewCss: `${resolve("media", "webview.css")}`,
-        pdfMjs: `${pdfjs("build", "pdf.mjs")}`,
-        mainJs: `${resolve("dist", "webview", "main.js")}`,
-        localeJson: `${pdfjs("web", "locale", "locale.json")}`,
+        viewerCss: pdfjs("web", "viewer.css").toString(),
+        webviewCss: resolve("media", "webview.css").toString(),
+        pdfMjs: pdfjs("build", "pdf.mjs").toString(),
+        mainJs: resolve("dist", "webview", "main.js").toString(),
+        localeJson: pdfjs("web", "locale", "locale.json").toString(),
       },
     });
   }
