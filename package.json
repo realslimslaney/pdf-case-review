@@ -752,7 +752,7 @@
           "type": "string",
           "scope": "resource",
           "default": "",
-          "markdownDescription": "Model passed to the provider CLI (`--model`). Empty uses the CLI's default."
+          "markdownDescription": "Model passed to the provider CLI (`--model`). Empty uses the CLI's default. On Windows, use a literal model ID such as `opus[1m]` or `gpt-5`."
         },
         "pdfCaseReview.ai.includeInReport": {
           "type": "boolean",

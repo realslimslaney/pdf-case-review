@@ -42,7 +42,7 @@ Nothing leaves your machine unless a provider is enabled or you copy the prompt 
 | Setting | Default | Meaning |
 |---|---|---|
 | `pdfCaseReview.ai.provider` | `off` | `off`, `claude-cli` (spawns `claude`) or `codex-cli` (spawns `codex`). CLI providers need desktop VS Code and a trusted workspace. |
-| `pdfCaseReview.ai.model` | `""` | Model passed to the CLI (`--model`); empty uses the CLI's default. |
+| `pdfCaseReview.ai.model` | `""` | Model passed to the CLI (`--model`). Empty uses the CLI's default. Windows requires a literal model ID such as `opus[1m]` or `gpt-5`. |
 | `pdfCaseReview.ai.includeInReport` | `true` | Include the cached AI summary as a labeled, grey-italics section of generated reports. |
 | `pdfCaseReview.ai.maxWords` | `500` | Word budget for the executive summary. |
 | `pdfCaseReview.ai.contextScope` | `document-text` | What AI features may send. `document-text` (the default): **Summarize with AI** and **Copy Summary Prompt** send highlights, notes and the document text, extracted per page with citations under a 400,000-character budget (truncation is reported explicitly), so a summary works before any notes exist. `notes`: highlights and notes only; the PDF's text stays on this machine. Image-only pages and scans have no extractable text and are excluded; the PDF file itself is never sent under either scope. Widening the scope re-asks the consent question, and the dialog states exactly what will be sent with coverage numbers. **Add AI Page Context** always sends notes only. |

@@ -19,7 +19,7 @@ describe("spawnPlan", () => {
   });
 
   it("builds the codex argv with the strictest sandbox, stdin last and the last-message file", () => {
-    const plan = spawnPlan("codex-cli", { model: "gpt-5", lastMessageFile: "C:/tmp/last.txt" });
+    const plan = spawnPlan("codex-cli", { model: "gpt-5" });
     expect(plan.binary).toBe("codex");
     expect(plan.args).toEqual([
       "exec",
@@ -29,10 +29,21 @@ describe("spawnPlan", () => {
       "--model",
       "gpt-5",
       "--output-last-message",
-      "C:/tmp/last.txt",
+      "last-message.txt",
       "-",
     ]);
     expect(plan.args[plan.args.length - 1]).toBe("-");
+  });
+
+  it.runIf(process.platform === "win32")("passes only literal model IDs through Windows launchers", () => {
+    for (const provider of ["claude-cli", "codex-cli"] as const) {
+      for (const model of ["opus[1m]", "inference/team:model-v1.0"]) {
+        expect(spawnPlan(provider, { model }).args).toContain(model);
+      }
+      for (const model of ["two words", "name&alias", "%model%", "--help", "name\n"]) {
+        expect(() => spawnPlan(provider, { model })).toThrow("Use a model ID on Windows");
+      }
+    }
   });
 
   it("routes Layer 2 config dirs into the provider's own environment variable", () => {

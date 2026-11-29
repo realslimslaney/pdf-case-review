@@ -13,6 +13,7 @@ import { promptText } from "../../core/ai/promptReview";
 import { expandHome } from "./identity";
 
 export const PROVIDER_TIMEOUT_MS = 120_000;
+const LAST_MESSAGE_FILE = "last-message.txt";
 
 export class ProviderRunCancelled extends Error {
   constructor() {
@@ -28,7 +29,7 @@ export interface SpawnPlan {
 }
 
 /**
- * Pure argv/env construction, unit-tested; `lastMessageFile` is Codex's robust output channel.
+ * Pure argv/env construction, unit-tested. Codex writes its answer in the scratch directory.
  * The summary is a text-in text-out call, never an agent run: `--tools=` disables every Claude
  * tool (the `=` form survives the Windows shell join, where an empty `""` argument would vanish)
  * and also makes the CLI ignore user and project settings; Codex gets its strictest sandbox.
@@ -37,8 +38,18 @@ export interface SpawnPlan {
  */
 export function spawnPlan(
   provider: "claude-cli" | "codex-cli",
-  options: { model?: string; configDir?: string; lastMessageFile?: string },
+  options: { model?: string; configDir?: string },
 ): SpawnPlan {
+  // npm's Windows .cmd launchers reparse argv as shell text. Only the model comes from settings.
+  if (
+    process.platform === "win32" &&
+    options.model &&
+    !/^[a-z0-9][a-z0-9._:/@+[\]-]*$/i.test(options.model)
+  ) {
+    throw new Error(
+      "Use a model ID on Windows, such as gpt-5 or opus[1m], without spaces or shell characters.",
+    );
+  }
   const env: Record<string, string> = {};
   if (provider === "claude-cli") {
     if (options.configDir) {
@@ -57,10 +68,7 @@ export function spawnPlan(
   if (options.model) {
     args.push("--model", options.model);
   }
-  if (options.lastMessageFile) {
-    args.push("--output-last-message", options.lastMessageFile);
-  }
-  args.push("-");
+  args.push("--output-last-message", LAST_MESSAGE_FILE, "-");
   return { binary: "codex", args, env };
 }
 
@@ -87,22 +95,8 @@ export async function runProvider(
 ): Promise<string> {
   const stdinText = typeof prompt === "string" ? prompt : promptText(prompt);
   const timeoutMs = options.timeoutMs ?? PROVIDER_TIMEOUT_MS;
+  const plan = spawnPlan(provider, options);
   const scratchDir = await mkdtemp(join(tmpdir(), "pdf-case-review-"));
-  let lastMessageFile: string | undefined;
-  if (provider === "codex-cli") {
-    lastMessageFile = join(scratchDir, "last-message.txt");
-  }
-  const planOptions: Parameters<typeof spawnPlan>[1] = {};
-  if (options.model) {
-    planOptions.model = options.model;
-  }
-  if (options.configDir) {
-    planOptions.configDir = options.configDir;
-  }
-  if (lastMessageFile) {
-    planOptions.lastMessageFile = lastMessageFile;
-  }
-  const plan = spawnPlan(provider, planOptions);
 
   try {
     const stdout = await new Promise<string>((resolve, reject) => {
@@ -150,9 +144,9 @@ export async function runProvider(
       });
       child.stdin?.end(stdinText);
     });
-    if (lastMessageFile) {
+    if (provider === "codex-cli") {
       try {
-        const last = (await readFile(lastMessageFile, "utf8")).trim();
+        const last = (await readFile(join(scratchDir, LAST_MESSAGE_FILE), "utf8")).trim();
         if (last !== "") {
           return last;
         }
