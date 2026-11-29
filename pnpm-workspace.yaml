@@ -12,28 +12,17 @@ trustPolicy: no-downgrade
 trustPolicyExclude:
   - "undici-types@6.21.0"
 minimumReleaseAge: 1440
-# Reviewed release with upstream provenance, published on October 24, 2026.
-minimumReleaseAgeExclude:
-  - "@biomejs/biome@2.6.3"
-  - "@biomejs/cli-linux-x64@2.6.3"
-  - "@biomejs/cli-linux-arm64@2.6.3"
-  - "@biomejs/cli-linux-x64-musl@2.6.3"
-  - "@biomejs/cli-linux-arm64-musl@2.6.3"
-  - "@biomejs/cli-win32-x64@2.6.3"
-  - "@biomejs/cli-win32-arm64@2.6.3"
-  - "@biomejs/cli-darwin-x64@2.6.3"
-  - "@biomejs/cli-darwin-arm64@2.6.3"
-  - "@biomejs/cli-android-x64@2.6.3"
-  - "@biomejs/cli-android-arm64@2.6.3"
 
 # Remove each override when its parent supports the patched dependency.
 overrides:
   # The test runner still requests Mocha 11 with vulnerable serialization dependencies.
   "@vscode/test-cli>mocha": "12.0.3"
-  # Azure Identity 4.x still requests MSAL 6, affected by CVE-2026-109461.
-  "@azure/identity>@azure/msal-node": "7.1.1"
+  # Test and packaging tools still request ranges affected by GHSA-3g3m-2fjr-6pw4
+  # and GHSA-g3hv-75wg-m249, respectively.
+  "glob@13": "14.0.6"
+  "minimatch@10": "11.0.9"
   # VitePress 1.x still requests vulnerable Vite 5.
-  "vitepress>vite": "6.4.5"
+  "vitepress>vite": "6.4.6"
 
 # Only reviewed build tooling may run installation scripts.
 allowBuilds:
