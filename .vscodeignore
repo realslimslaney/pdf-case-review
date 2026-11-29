@@ -34,6 +34,7 @@ CODE_OF_CONDUCT.md
 SECURITY.md
 docs/**
 node_modules/**
+.pnpm-store/**
 src/**
 test/**
 scripts/**
