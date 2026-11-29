@@ -21,7 +21,12 @@
 
 import { PDFViewerApplication, PDFViewerApplicationOptions } from "pdfjs-viewer";
 
-import type { HostToWebviewMessage, ViewerConfig, WebviewToHostMessage } from "../shared/protocol";
+import {
+  type HostToWebviewMessage,
+  isViewerConfig,
+  type ViewerConfig,
+  type WebviewToHostMessage,
+} from "../shared/protocol";
 import { PdfjsAdapter } from "./pdfjsAdapter";
 
 const vscode = acquireVsCodeApi();
@@ -33,10 +38,13 @@ function post(message: WebviewToHostMessage): void {
 function loadConfig(): ViewerConfig {
   const element = document.querySelector<HTMLElement>("#pdf-case-review-config");
   const raw = element?.dataset["config"];
-  if (!raw) {
-    throw new Error("Could not load the viewer configuration.");
+  if (raw) {
+    const config: unknown = JSON.parse(raw);
+    if (isViewerConfig(config)) {
+      return config;
+    }
   }
-  return JSON.parse(raw) as ViewerConfig;
+  throw new Error("Could not load the viewer configuration.");
 }
 
 const config = loadConfig();
@@ -115,7 +123,7 @@ window.addEventListener("error", (event) => {
 const adapter = new PdfjsAdapter(PDFViewerApplication, PDFViewerApplicationOptions, post);
 
 async function openDocument(): Promise<void> {
-  await PDFViewerApplication.open(config as unknown as Record<string, unknown>);
+  await PDFViewerApplication.open({ url: config.url });
   await PDFViewerApplication.pdfViewer.pagesPromise;
 }
 
@@ -200,7 +208,7 @@ async function handleHostMessage(message: HostToWebviewMessage): Promise<void> {
 }
 
 window.addEventListener("message", async (event: MessageEvent<HostToWebviewMessage>) => {
-  if (event.origin !== window.origin) {
+  if (event.origin !== window.origin || typeof event.data?.type !== "string") {
     return;
   }
   await PDFViewerApplication.initializedPromise;

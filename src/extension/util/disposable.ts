@@ -14,7 +14,7 @@
  * limitations under the License.
  *
  * Modified by Brennen Slaney for PDF Case Review, 2026. Changes: moved to
- * src/extension/util; otherwise unchanged from mathematic-inc/vscode-pdf.
+ * src/extension/util. Disposal drains the list to release its references.
  */
 
 import type * as vscode from "vscode";

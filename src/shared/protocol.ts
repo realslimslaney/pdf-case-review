@@ -177,6 +177,36 @@ function isArrayOf<T>(value: unknown, check: (entry: unknown) => entry is T): va
   return Array.isArray(value) && value.every(check);
 }
 
+export function isViewerConfig(value: unknown): value is ViewerConfig {
+  if (!isRecord(value)) {
+    return false;
+  }
+  const theme = value["themeKind"];
+  return (
+    [
+      "url",
+      "resourceRoot",
+      "defaultZoomValue",
+      "highlightEditorColors",
+      "sandboxBundleSrc",
+      "cMapUrl",
+      "iccUrl",
+      "standardFontDataUrl",
+      "wasmUrl",
+      "imageResourcesPath",
+    ].every((key) => isString(value[key])) &&
+    isNumber(value["sidebarViewOnLoad"]) &&
+    (theme === "dark" || theme === "light" || theme === "high-contrast" || theme === "high-contrast-light") &&
+    (value["maxCanvasPixels"] === null || isNumber(value["maxCanvasPixels"])) &&
+    (value["maxImageSize"] === null || isNumber(value["maxImageSize"])) &&
+    isArrayOf(
+      value["categories"],
+      (entry): entry is ViewerCategory =>
+        isRecord(entry) && isString(entry["id"]) && isString(entry["name"]) && isString(entry["color"]),
+    )
+  );
+}
+
 function isSerializedHighlight(value: unknown): value is SerializedHighlight {
   return (
     isRecord(value) &&

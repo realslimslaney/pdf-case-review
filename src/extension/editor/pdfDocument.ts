@@ -29,7 +29,7 @@ import type { Sidecar, SidecarSource } from "../../core/sidecar/types";
 import { Disposable } from "../util/disposable";
 
 function areUriEqual(left: Uri, right: Uri) {
-  return `${left}` === `${right}`;
+  return left.toString() === right.toString();
 }
 
 export function parentUri(uri: Uri): Uri {
