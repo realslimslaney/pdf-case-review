@@ -1,12 +1,22 @@
-// Serves the repository root over HTTP for the Playwright webview smoke. Dependency-free: the
-// harness only needs correct MIME types for the module scripts, wasm and the fixture PDF.
+// The smoke harness needs only these files and the downloaded PDF.js distribution.
 
-import { createReadStream, existsSync, statSync } from "node:fs";
+import { readFile, realpath } from "node:fs/promises";
 import { createServer } from "node:http";
-import { extname, join, normalize } from "node:path";
+import { extname, join, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root = fileURLToPath(new URL("../..", import.meta.url));
+const root = await realpath(fileURLToPath(new URL("../..", import.meta.url)));
+const vendor = join(root, "vendor", "pdfjs") + sep;
+const harnessFiles = new Set(
+  [
+    "dist/webview/main.js",
+    "media/webview.css",
+    "test/e2e/.out/index.html",
+    "test/e2e/.out/high-contrast.html",
+    "test/e2e/stub.js",
+    "test/fixtures/generated/sample-case.pdf",
+  ].map((name) => join(root, name)),
+);
 const port = Number(process.env.PORT ?? 8123);
 
 const types = {
@@ -24,18 +34,24 @@ const types = {
   ".ftl": "text/plain",
 };
 
-createServer((request, response) => {
-  const path = normalize(decodeURIComponent(new URL(request.url, "http://localhost").pathname));
-  const file = join(root, path);
-  if (!file.startsWith(root) || !existsSync(file) || statSync(file).isDirectory()) {
-    response.writeHead(404);
-    response.end();
-    return;
+createServer(async (request, response) => {
+  try {
+    const { pathname } = new URL(request.url, "http://127.0.0.1");
+    const file = join(root, pathname);
+    if (/^[\w./-]+$/.test(pathname) && (harnessFiles.has(file) || file.startsWith(vendor))) {
+      // A link in a generated asset directory must not expose its target elsewhere.
+      if ((await realpath(file)) === file) {
+        const bytes = await readFile(file);
+        response.writeHead(200, { "content-type": types[extname(file)] ?? "application/octet-stream" });
+        response.end(bytes);
+        return;
+      }
+    }
+  } catch {
+    // Missing files and malformed URLs both get the same response.
   }
-  response.writeHead(200, {
-    "content-type": types[extname(file).toLowerCase()] ?? "application/octet-stream",
-  });
-  createReadStream(file).pipe(response);
-}).listen(port, () => {
-  process.stdout.write(`serving ${root} on http://127.0.0.1:${port}\n`);
+  response.writeHead(404);
+  response.end();
+}).listen(port, "127.0.0.1", () => {
+  process.stdout.write(`serving smoke fixtures on http://127.0.0.1:${port}\n`);
 });
