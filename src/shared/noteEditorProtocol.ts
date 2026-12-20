@@ -4,9 +4,7 @@
 // drop messages that raced a target switch.
 
 export type NoteTarget =
-  | { kind: "highlight"; id: string }
-  | { kind: "page"; page: number }
-  | { kind: "document"; id: string };
+  { kind: "highlight"; id: string } | { kind: "page"; page: number } | { kind: "document"; id: string };
 
 export interface NoteEditorCategory {
   id: string;
