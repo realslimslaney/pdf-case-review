@@ -15,12 +15,10 @@ minimumReleaseAge: 1440
 
 # Remove each override when its parent supports the patched dependency.
 overrides:
-  # The test runner still requests Mocha 11 with vulnerable serialization dependencies.
-  "@vscode/test-cli>mocha": "12.0.3"
   # Test and packaging tools still request ranges affected by GHSA-3g3m-2fjr-6pw4
   # and GHSA-g3hv-75wg-m249, respectively.
-  "glob@13": "14.0.6"
-  "minimatch@10": "11.0.9"
+  "glob@13": "14.0.9"
+  "minimatch@10": "11.0.18"
   # VitePress 1.x still requests vulnerable Vite 5.
   "vitepress>vite": "6.4.6"
 

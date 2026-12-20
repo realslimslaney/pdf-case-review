@@ -70,8 +70,7 @@ export interface GateDeps {
 type DocumentTextCoverage = Pick<DocumentTextResult, "pagesWithText" | "pageCount" | "words">;
 
 export type GateResult =
-  | { ok: true; attestation: Attestation; accountId?: string }
-  | { ok: false; reason: string };
+  { ok: true; attestation: Attestation; accountId?: string } | { ok: false; reason: string };
 
 /** Pre-answers the dialogs so integration tests can drive the gate without a human. */
 export interface ConsentTestResponder {
